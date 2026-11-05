@@ -1,0 +1,1 @@
+sudoku full
