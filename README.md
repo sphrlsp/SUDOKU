@@ -16,11 +16,11 @@ Le sudoku 9x9 est un tableau de 9x9. On a des tableaux de 3x3 et dedans, il y a 
 7. Utilisation de while True pour entrer plusieurs nombres sans relancer le programme.
 8. Conservation de la grille entre les saisies grâce à son initialisation en dehors de la boucle.
 9. Premiers essais de vérification des nombres incorrects avec if.
- ## a faire :
-1. Terminer la vérification des saisies : refuser les nombres et coordonnées invalides.
-2. Empêcher le joueur de placer deux fois le même nombre sur une ligne.
-3. Vérifier les répétitions dans les colonnes.
-4. Vérifier les répétitions dans les blocs 3×3.
+10. Terminer la vérification des saisies : refuser les nombres et coordonnées invalides.
+11. Empêcher le joueur de placer deux fois le même nombre sur une ligne.
+12. Vérifier les répétitions dans les colonnes.
+13. Vérifier les répétitions dans les blocs 3×3.
+## a faire
 5. Empêcher de modifier les nombres donnés au départ.
 6. Créer un algorithme qui génère une grille Sudoku valide.
 7. Retirer des nombres pour créer un puzzle avec une solution unique.
