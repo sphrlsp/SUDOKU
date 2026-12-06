@@ -1,5 +1,13 @@
 import pygame
-from sudokul2 import TAILLE, BLOC, nouvelle_partie, ligne_verif, verif_bloc
+from sudokul2 import (
+    TAILLE,
+    BLOC,
+    nouvelle_partie,
+    ligne_verif,
+    verif_bloc,
+    victoire,
+    defaite,
+)
 
 pygame.init()
 
@@ -33,13 +41,17 @@ BOUTON_STOP = pygame.Rect(
 )
 
 BOUTON_START = pygame.Rect(GRILLE_X, BOUTON_Y, LARGEUR_BOUTON, HAUTEUR_BOUTON)
-
+BOUTON_RESTART = pygame.Rect(
+    LARGEUR // 2 - LARGEUR_BOUTON // 2, BOUTON_Y, LARGEUR_BOUTON, HAUTEUR_BOUTON
+)
 screen = pygame.display.set_mode((LARGEUR, HAUTEUR))
 font = pygame.font.Font(None, TAILLE_POLICE)
 
 clock = pygame.time.Clock()
 jeu_actif = True
-grille, protection = nouvelle_partie()
+grille, protection, solution = nouvelle_partie()
+erreurs = 0
+resultat = None
 
 
 def dessiner_boutons():
@@ -53,6 +65,12 @@ def dessiner_boutons():
     rect = texte.get_rect(center=BOUTON_STOP.center)
 
     pygame.draw.rect(screen, COULEUR_ERREUR, BOUTON_STOP)
+    screen.blit(texte, rect)
+
+    texte = font.render("RESTART", True, COULEUR_CHIFFRE)
+    rect = texte.get_rect(center=BOUTON_RESTART.center)
+
+    pygame.draw.rect(screen, COULEUR_SELECTION, BOUTON_RESTART)
     screen.blit(texte, rect)
 
 
@@ -115,9 +133,7 @@ def gerer_clavier(event, selection):
             if event.unicode.isdigit():
                 nombre = int(event.unicode)
                 if 1 <= nombre <= TAILLE:
-                    if not ligne_verif(
-                        grille, ligne, colonne, nombre
-                    ) and not verif_bloc(grille, ligne, colonne, nombre):
+                    if nombre == solution[ligne][colonne]:
                         grille[ligne][colonne] = nombre
                         return False
                     else:
@@ -138,6 +154,14 @@ def dessiner_selection(erreurr):
         pygame.draw.rect(screen, couleur, (x, y, TAILLE_CASE, TAILLE_CASE))
 
 
+def dessiner_resultat(resultat):
+    if resultat is not None:
+        couleur = COULEUR_START if resultat == "GAGNÉ" else COULEUR_ERREUR
+        texte = font.render(resultat, True, couleur)
+        rect = texte.get_rect(center=(LARGEUR // 2, HAUTEUR // 2))
+        screen.blit(texte, rect)
+
+
 partie_active = False
 selection = None
 erreur = False
@@ -151,12 +175,28 @@ while jeu_actif:
 
             if BOUTON_START.collidepoint(event.pos):
                 partie_active = True
+            if BOUTON_RESTART.collidepoint(event.pos):
+                grille, protection, solution = nouvelle_partie()
+                erreurs = 0
+                erreur = False
+                resultat = None
+                selection = None
+                partie_active = True
 
             if BOUTON_STOP.collidepoint(event.pos):
                 partie_active = False
 
-        if event.type == pygame.KEYDOWN:
+        if event.type == pygame.KEYDOWN and partie_active and resultat is None:
             erreur = gerer_clavier(event, selection)
+
+            if erreur:
+                erreurs += 1
+
+            if defaite(erreurs):
+                resultat = "PERDU"
+
+            elif victoire(grille):
+                resultat = "GAGNÉ"
 
     screen.fill(COULEUR_FOND)
 
@@ -166,6 +206,7 @@ while jeu_actif:
         dessiner_chiffres()
 
     dessiner_boutons()
+    dessiner_resultat(resultat)
     pygame.display.flip()
     clock.tick(60)
 

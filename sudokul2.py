@@ -27,12 +27,23 @@ def verif_bloc(grille, ligne, colonne, nombres):
 
 
 def creation_trous(grille, TROU, NB_TROUS, protection):
-    for z in range(NB_TROUS):
+    trous = 0
+    tentatives = 0
+    while trous < NB_TROUS and tentatives < 200:
+        tentatives += 1
         op = random.randint(0, TROU)
         po = random.randint(0, TROU)
+        ac = grille[op][po]
+        if ac == 0:
+            continue
         grille[op][po] = 0
+        if not solution_unique(grille):
+            grille[op][po] = ac
+            continue
+
         position = op * TAILLE + po
         protection[position] = 1
+        trous += 1
 
 
 def placement(grille, position):
@@ -56,11 +67,65 @@ def placement(grille, position):
         return False
 
 
+def solution_unique(grille):
+    compteur = 0
+
+    def backtrack(position):
+        nonlocal compteur
+        if compteur >= 2:
+            return
+        if position == TAILLE * TAILLE:
+            compteur += 1
+            return
+        ligne = position // TAILLE
+        colonne = position % TAILLE
+        if grille[ligne][colonne] != 0:
+            backtrack(position + 1)
+            return
+        for v in range(1, TAILLE + 1):
+            if not ligne_verif(grille, ligne, colonne, v) and not verif_bloc(
+                grille, ligne, colonne, v
+            ):
+                grille[ligne][colonne] = v
+                backtrack(position + 1)
+                grille[ligne][colonne] = 0
+
+                if compteur == 2:
+                    return
+
+    backtrack(0)
+    return compteur == 1
+
+
 def nouvelle_partie():
-    grille = [[0] * TAILLE for _ in range(TAILLE)]
+    grille = [[0 for _ in range(TAILLE)] for _ in range(TAILLE)]
     protection = bytearray(TAILLE * TAILLE)
 
     placement(grille, 0)
+
+    solution = [ligne.copy() for ligne in grille]
+
     creation_trous(grille, TROU, NB_TROUS, protection)
 
-    return grille, protection
+    return grille, protection, solution
+
+
+def victoire(grille):
+    for ligne in range(TAILLE):
+        for colonne in range(TAILLE):
+            nombres = grille[ligne][colonne]
+
+            if nombres == 0:
+                return False
+
+            if ligne_verif(grille, ligne, colonne, nombres):
+                return False
+
+            if verif_bloc(grille, ligne, colonne, nombres):
+                return False
+
+    return True
+
+
+def defaite(erreurs):
+    return erreurs >= 4
