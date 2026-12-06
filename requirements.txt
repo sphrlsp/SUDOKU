@@ -1,4 +1,2 @@
--installer pygam
--installer python
 -verifier sa version  pygame==2.6.1
 
