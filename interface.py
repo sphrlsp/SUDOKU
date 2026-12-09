@@ -133,11 +133,15 @@ def gerer_clavier(event, selection):
             if event.unicode.isdigit():
                 nombre = int(event.unicode)
                 if 1 <= nombre <= TAILLE:
-                    if nombre == solution[ligne][colonne]:
-                        grille[ligne][colonne] = nombre
+                    grille[ligne][colonne] = nombre
+                    if not ligne_verif(
+                        grille, ligne, colonne, nombre
+                    ) and not verif_bloc(grille, ligne, colonne, nombre):
                         return False
                     else:
                         return True
+            if event.key == pygame.K_BACKSPACE:
+                grille[ligne][colonne] = 0
 
 
 def dessiner_selection(erreurr):
